@@ -7,3 +7,6 @@ git add .config/fastfetch/
 git add .zshrc
 git add pkglist.txt
 git add install.sh
+
+git commit -m "message"
+git push
