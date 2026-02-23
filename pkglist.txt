@@ -69,6 +69,7 @@ pipewire-jack
 pipewire-pulse
 playerctl
 power-profiles-daemon
+prospect-mail
 python-pyquery
 python-requests
 qalculate-gtk
@@ -84,12 +85,16 @@ sbctl
 sddm
 slurp
 sof-firmware
+spicetify-cli
+spicetify-themes-git
+spotify
 steam
 sudo
 swappy
 swaync
 swww
 system-config-printer
+teams-for-linux
 thunar
 thunar-archive-plugin
 thunar-volman
