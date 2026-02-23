@@ -1,0 +1,109 @@
+/* ---- 💫 Gruvbox Spotlight Launcher 💫 ---- */
+
+configuration {
+    modi:                       "drun,run,filebrowser";
+    show-icons:                 true;
+    display-drun:               " Apps";
+    display-run:                " Term";
+    display-filebrowser:        " Files";
+    drun-display-format:        "{name}";
+    window-format:              "{w} · {c} · {t}";
+}
+
+/* ---- Global Palette & Defaults ---- */
+* {
+    bg:             #282828ff;
+    bg-alt:         #3c3836ff;
+    fg:             #ebdbb2ff;
+    fg-alt:         #a89984ff;
+    selected:       #d79921ff; /* Warm Gruvbox Yellow */
+    
+    /* Force transparent backgrounds globally to kill white boxes */
+    background-color: transparent; 
+    text-color:       @fg;
+}
+
+window {
+    width:            40%; /* A bit narrower for that macOS Spotlight feel */
+    border:           2px;
+    border-radius:    4px;
+    border-color:     @bg-alt;
+    background-color: @bg;
+    padding:          15px;
+}
+
+mainbox {
+    spacing:          15px;
+}
+
+/* ---- Search Bar ---- */
+inputbar {
+    background-color: @bg-alt;
+    border-radius:    4px;
+    padding:          12px;
+    spacing:          12px;
+    /* Removed "prompt" (the redundant "apps" text) and "dummy" */
+    children:         [ "entry" ]; 
+}
+
+entry {
+    placeholder:        "Type to search...";
+    placeholder-color:  @fg-alt;
+    text-color:         @fg;
+    cursor:             text;
+    vertical-align:     0.5;
+}
+
+/* ---- Tabs (Apps, Files, Term) ---- */
+mode-switcher {
+    spacing:          10px;
+}
+
+button {
+    padding:          8px 12px;
+    border-radius:    4px;
+    background-color: @bg-alt;
+    text-color:       @fg-alt;
+    cursor:           pointer;
+}
+
+button selected {
+    background-color: @selected;
+    text-color:       @bg;
+}
+
+/* ---- App List ---- */
+listview {
+    columns:          2;
+    lines:            6;
+    spacing:          8px;
+    fixed-height:     true;
+    fixed-columns:    true;
+}
+
+element {
+    padding:          8px 12px;
+    border-radius:    4px;
+    spacing:          10px;
+    cursor:           pointer;
+}
+
+element normal.normal, element alternate.normal {
+    background-color: transparent;
+    text-color:       @fg;
+}
+
+element selected.normal, element selected.active {
+    background-color: @selected;
+    text-color:       @bg;
+}
+
+element-icon {
+    size:             24px; /* Slightly smaller, cleaner icons */
+    vertical-align:   0.5;
+}
+
+element-text {
+    vertical-align:   0.5;
+    text-color:       inherit;
+}

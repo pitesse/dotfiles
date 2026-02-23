@@ -1,0 +1,9 @@
+/* ---- 💫 Hardcoded Gruvbox Palette 💫 ---- */
+* {
+    background:     #282828ff; 
+    background-alt: #3c3836ff; 
+    foreground:     #ebdbb2ff; 
+    selected:       #d79921ff; 
+    active:         #b8bb26ff; 
+    urgent:         #cc241dff; 
+}

@@ -1,0 +1,43 @@
+/* ---- 💫 https://github.com/JaKooLit 💫 ---- */
+/* Rofi Config for Google Search) */
+
+/* ---- 💫 Minimal Web Search 💫 ---- */
+
+@import "~/.config/rofi/config.rasi"  
+
+/* ---- Window ---- */
+window {
+    width: 40%;
+    y-offset: 10px;
+    location: north;
+    children: [ "entry", "message" ];
+    border: 2px;
+    border-radius: 4px;
+    border-color: #af3a03ff; /* Dark Gruvbox Border */
+    background-color: rgb(80, 44, 22); /* Dark Background */
+}
+
+/* ---- Entry ---- */ 
+entry {
+    expand: true;
+    placeholder: "Search Online";
+    horizontal-align: 0.5;
+    padding: 15px;
+    background-color: transparent;
+    text-color: #ebdbb2ff; /* Off-white text */
+}
+
+/* ---- Message Box (The "note" text) ---- */
+message {
+    border: 0px;
+    background-color: transparent;
+}
+
+textbox {
+    padding: 10px;
+    margin: 0px 10px 10px 10px;
+    background-color: #3c3836ff; /* Muted gray background instead of bright yellow */
+    text-color: #a89984ff; /* Muted gray text */
+    border-radius: 4px;
+    horizontal-align: 0.5;
+}

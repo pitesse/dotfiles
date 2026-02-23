@@ -1,0 +1,148 @@
+/* ----------- 💫 Minimal Gruvbox 💫 -------- */
+
+* {
+    font-family: "JetBrainsMono Nerd Font";
+    font-weight: bold;
+    min-height: 0;  
+    font-size: 97%;
+    font-feature-settings: '"zero", "ss01", "ss02", "ss03", "ss04", "ss05", "cv31"';
+}
+
+window#waybar {
+    background: #282828; /* Gruvbox Dark Gray */
+    border-radius: 30px;
+    color: #ebdbb2; /* Gruvbox Off-White */
+}
+
+window#waybar.hidden {
+    opacity: 0.5;
+}
+
+tooltip {
+    background: #3c3836; /* Gruvbox Lighter Gray */
+    border-radius: 10px;
+    border-width: 2px;
+    border-style: solid;
+    border-color: #504945;
+    color: #af3a03; /* Gruvbox Yellow */
+}
+
+/*-----module groups----*/
+.modules-left,
+.modules-right {
+    padding-top: 2px;
+    padding-bottom: 2px;
+    padding-right: 4px;
+    padding-left: 4px;
+}
+
+.modules-center {
+    border-top: 1px solid #af3a03;
+    border-bottom: 1px solid #af3a03;
+    border-radius: 4px; /* Changed from 20px */
+    padding-top: 2px;
+    padding-bottom: 2px;
+    padding-right: 4px;
+    padding-left: 4px;
+}
+
+#taskbar button,
+#workspaces button {
+    color: #a89984; /* Gruvbox Inactive Gray */
+    box-shadow: none;
+    text-shadow: none;
+    padding: 0px;
+    border-radius: 9px;
+    padding-left: 4px;
+    padding-right: 4px;
+    transition: all 0.5s cubic-bezier(.55,-0.68,.48,1.682);
+}
+
+#taskbar button.active,
+#workspaces button.active {
+    color: #282828; 
+    background-color: #af3a03; 
+    border-radius: 4px; /* Changed from 15px */
+    padding-left: 5px;
+    padding-right: 5px;
+    transition: all 0.3s cubic-bezier(.55,-0.68,.48,1.682);
+}
+
+#workspaces button.focused {
+    color: #ebdbb2;
+}
+
+#workspaces button.urgent {
+    color: #282828;
+    background-color: #cc241d; /* Gruvbox Red for Urgent */
+    border-radius: 10px;
+}
+
+#taskbar button:hover,
+#workspaces button:hover {
+    color: #fabd2f; /* Lighter Yellow on Hover */
+    border-radius: 15px;
+    padding-left: 2px;
+    padding-right: 2px;
+    transition: all 0.3s cubic-bezier(.55,-0.68,.48,1.682);
+}
+
+/* Make all the standard modules a clean off-white */
+#backlight, #backlight-slider, #battery, #bluetooth, #clock, #cpu, #disk, #idle_inhibitor, #keyboard-state, #memory, #mode, #mpris, #network, #power-profiles-daemon, #pulseaudio, #pulseaudio-slider, #taskbar, #temperature, #tray, #window, #wireplumber, #workspaces, #custom-backlight, #custom-nightlight, #custom-browser, #custom-cava_mviz, #custom-cycle_wall, #custom-dot_update, #custom-file_manager, #custom-keybinds, #custom-keyboard, #custom-light_dark, #custom-lock, #custom-hint, #custom-hypridle, #custom-menu, #custom-playerctl, #custom-power_vertical, #custom-power, #custom-quit, #custom-reboot, #custom-settings, #custom-spotify, #custom-swaync, #custom-tty, #custom-updater, #custom-hyprpicker, #custom-weather {
+    color: #ebdbb2; /* Gruvbox Off-White */
+    padding-top: 5px;
+    padding-bottom: 5px;
+    padding-right: 5px;
+    padding-left: 5px;
+}
+
+#temperature.critical {
+    background-color: #cc241d; /* Gruvbox Red */
+}
+
+@keyframes blink {
+    to {
+        color: #282828;
+    }
+}
+
+/*-----Indicators----*/
+#custom-hypridle.notactive,
+#idle_inhibitor.activated {
+    color: #b8bb26; /* Gruvbox Green */
+    border-bottom: 8px solid rgba(0, 0, 0, 0.2);
+}
+
+#battery.critical:not(.charging) {
+    color: #fb4934; /* Gruvbox Bright Red */
+    animation-name: blink;
+    animation-duration: 3.0s;
+    animation-timing-function: steps(12);
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+}
+
+#backlight-slider slider,
+#pulseaudio-slider slider {
+  min-height: 7px;
+  min-width: 15px;
+    opacity: 0;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+}
+
+#backlight-slider trough,
+#pulseaudio-slider trough {
+  min-height: 100px;
+  min-width: 7px;
+    border-radius: 5px;
+    background-color: #3c3836;
+}
+
+#backlight-slider highlight,
+#pulseaudio-slider highlight {
+  min-width: 5px;
+  border-radius: 5px;
+    background-color: #af3a03;
+}
