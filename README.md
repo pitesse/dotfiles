@@ -1,3 +1,4 @@
+pacman -Qe | awk '{print $1}' > ~/pkglist.txt
 git add .config/hypr/
 git add .config/kitty/
 git add .config/rofi/
