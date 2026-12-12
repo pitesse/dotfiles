@@ -3,7 +3,7 @@
     // CONFIG 1: THE BIG HORIZONTAL BAR
     // ==========================================
     {
-        "output": "DP-1",  // <--- PUT YOUR LANDSCAPE MONITOR NAME HERE
+        // "output": "DP-1",  // <--- PUT YOUR LANDSCAPE MONITOR NAME HERE
         "include": [
             "$HOME/.config/waybar/Modules",
             "$HOME/.config/waybar/ModulesWorkspaces",

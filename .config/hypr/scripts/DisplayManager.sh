@@ -6,7 +6,10 @@ set -euo pipefail
 MONITORS_CONF="$HOME/.config/hypr/monitors.conf"
 WORKSPACES_CONF="$HOME/.config/hypr/workspaces.conf"
 WAYBAR_CFG="$HOME/.config/waybar/configs/[TOP] Default"
-ROFI_CMD=(rofi -dmenu -i -p "Displays")
+
+rofi_menu() {
+    rofi -dmenu -i -p "$1"
+}
 
 notify() {
     command -v notify-send >/dev/null 2>&1 && notify-send -u low "Display Manager" "$1" || true
@@ -25,7 +28,6 @@ import re, sys
 path, target = sys.argv[1], sys.argv[2]
 text = open(path).read()
 if target == "ALL":
-    # Comment out "output": "..."
     text = re.sub(r'^(\s*)"output"\s*:\s*"[^"]*"\s*,', r'\1// "output": "DP-1",', text, count=1, flags=re.M)
 else:
     if re.search(r'^\s*(?://\s*)?"output"\s*:', text, flags=re.M):
@@ -43,10 +45,49 @@ PY
     reload_waybar
 }
 
+list_all_monitors() {
+    python3 - "$(hyprctl monitors all -j)" <<'PY'
+import sys, json
+for m in json.loads(sys.argv[1]):
+    status = "OFF" if m.get("disabled") else "ON "
+    if m.get("disabled"):
+        res = "disabled"
+    else:
+        res = f"{m['width']}x{m['height']}@{m['refreshRate']:.0f}Hz"
+    desc = m.get("description", "")
+    print(f"[{status}] {m['name']}  ({res}) — {desc}")
+PY
+}
+
+list_enabled_monitors() {
+    python3 - "$(hyprctl monitors -j)" <<'PY'
+import sys, json
+for m in json.loads(sys.argv[1]):
+    if not m.get("disabled"):
+        print(f"{m['name']}  ({m['width']}x{m['height']}@{m['refreshRate']:.0f}Hz)")
+PY
+}
+
+list_rotatable_monitors() {
+    python3 - "$(hyprctl monitors -j)" <<'PY'
+import sys, json
+tmap = {0: "0° Landscape", 1: "90° Portrait", 2: "180° Inverted", 3: "270° Portrait"}
+for m in json.loads(sys.argv[1]):
+    if not m.get("disabled"):
+        t = tmap.get(m.get("transform", 0), "0°")
+        print(f"{m['name']}  ({t})")
+PY
+}
+
 apply_main_and_pinned_workspaces() {
     local main_mon="$1"
     mapfile -t enabled_mons < <(
-        hyprctl monitors -j | python3 -c "import sys,json; [print(m['name']) for m in json.load(sys.stdin) if not m.get('disabled')]"
+        python3 - "$(hyprctl monitors -j)" <<'PY'
+import sys, json
+for m in json.loads(sys.argv[1]):
+    if not m.get("disabled"):
+        print(m["name"])
+PY
     )
 
     {
@@ -78,15 +119,7 @@ apply_main_and_pinned_workspaces() {
 
 toggle_monitor_menu() {
     local choice
-    choice=$(
-        hyprctl monitors all -j | python3 -c '
-import sys, json
-for m in json.load(sys.stdin):
-    status = "OFF" if m.get("disabled") else "ON "
-    res = f"{m[\"width\"]}x{m[\"height\"]}@{m[\"refreshRate\"]:.0f}Hz" if not m.get("disabled") else "disabled"
-    print(f"[{status}] {m[\"name\"]}  ({res}) — {m.get(\"description\", \"\")}")
-' | "${ROFI_CMD[@]}" -p "Toggle Monitor"
-    ) || return 0
+    choice=$(list_all_monitors | rofi_menu "Toggle Monitor") || return 0
     [[ -z "$choice" ]] && return 0
 
     local mon
@@ -95,9 +128,9 @@ for m in json.load(sys.stdin):
     [[ "$choice" == "[OFF]"* ]] && is_off=true
 
     python3 - "$MONITORS_CONF" "$mon" "$is_off" <<'PY'
-import re, sys
+import os, re, sys
 path, mon, is_off = sys.argv[1], sys.argv[2], sys.argv[3] == "true"
-lines = open(path).read().splitlines() if __import__("os").path.exists(path) else []
+lines = open(path).read().splitlines() if os.path.exists(path) else []
 new_line = f"monitor={mon},preferred,auto,1" if is_off else f"monitor={mon},disable"
 found = False
 out = []
@@ -123,26 +156,18 @@ PY
 
 rotate_monitor_menu() {
     local mon
-    mon=$(
-        hyprctl monitors -j | python3 -c '
-import sys, json
-tmap = {0: "0° Landscape", 1: "90° Portrait", 2: "180° Inverted", 3: "270° Portrait"}
-for m in json.load(sys.stdin):
-    if not m.get("disabled"):
-        print(f"{m[\"name\"]}  ({tmap.get(m.get(\"transform\", 0), \"0°\")})")
-' | "${ROFI_CMD[@]}" -p "Rotate Monitor"
-    ) || return 0
+    mon=$(list_rotatable_monitors | rofi_menu "Rotate Monitor") || return 0
     [[ -z "$mon" ]] && return 0
     mon=$(awk '{print $1}' <<< "$mon")
 
     local rot
-    rot=$(printf "0  Landscape (Normal)\n1  Portrait (90°)\n2  Inverted (180°)\n3  Portrait Flipped (270°)\n" | "${ROFI_CMD[@]}" -p "Orientation ($mon)") || return 0
+    rot=$(printf "0  Landscape (Normal)\n1  Portrait (90°)\n2  Inverted (180°)\n3  Portrait Flipped (270°)\n" | rofi_menu "Orientation ($mon)") || return 0
     [[ -z "$rot" ]] && return 0
     local transform
     transform=$(awk '{print $1}' <<< "$rot")
 
     python3 - "$MONITORS_CONF" "$mon" "$transform" <<'PY'
-import re, sys, os
+import os, re, sys
 path, mon, tr = sys.argv[1], sys.argv[2], sys.argv[3]
 lines = open(path).read().splitlines() if os.path.exists(path) else []
 found = False
@@ -167,14 +192,7 @@ PY
 
 main_monitor_menu() {
     local mon
-    mon=$(
-        hyprctl monitors -j | python3 -c '
-import sys, json
-for m in json.load(sys.stdin):
-    if not m.get("disabled"):
-        print(f"{m[\"name\"]}  ({m[\"width\"]}x{m[\"height\"]}@{m[\"refreshRate\"]:.0f}Hz)")
-' | "${ROFI_CMD[@]}" -p "Main Monitor"
-    ) || return 0
+    mon=$(list_enabled_monitors | rofi_menu "Main Monitor") || return 0
     [[ -z "$mon" ]] && return 0
     mon=$(awk '{print $1}' <<< "$mon")
     apply_main_and_pinned_workspaces "$mon"
@@ -182,17 +200,7 @@ for m in json.load(sys.stdin):
 
 waybar_monitor_menu() {
     local choice
-    choice=$(
-        {
-            hyprctl monitors -j | python3 -c '
-import sys, json
-for m in json.load(sys.stdin):
-    if not m.get("disabled"):
-        print(f"{m[\"name\"]}  ({m[\"width\"]}x{m[\"height\"]})")
-'
-            echo "ALL  (Show Waybar on all monitors)"
-        } | "${ROFI_CMD[@]}" -p "Waybar Monitor"
-    ) || return 0
+    choice=$({ list_enabled_monitors; echo "ALL  (Show Waybar on all monitors)"; } | rofi_menu "Waybar Monitor") || return 0
     [[ -z "$choice" ]] && return 0
     local target
     target=$(awk '{print $1}' <<< "$choice")
@@ -200,8 +208,16 @@ for m in json.load(sys.stdin):
     notify "Waybar moved to: $target"
 }
 
+# Allow --test flag for non-interactive verification
+if [[ "${1:-}" == "--test" ]]; then
+    echo "--- ALL ---"; list_all_monitors
+    echo "--- ENABLED ---"; list_enabled_monitors
+    echo "--- ROTATABLE ---"; list_rotatable_monitors
+    exit 0
+fi
+
 # Main menu
-CHOICE=$(cat <<'EOF' | "${ROFI_CMD[@]}"
+CHOICE=$(cat <<'EOF' | rofi_menu "Displays"
 󰍹  Visual Layout & Scale (nwg-displays)
 󰍺  Set Main Monitor (Waybar + Pin Side Monitors)
 󰹑  Enable / Disable Monitor
