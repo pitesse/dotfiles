@@ -60,6 +60,15 @@ echo "==> Applying dotfiles..."
 cp -a "$REPO_DIR"/.config/* "$HOME/.config/"
 cp -a "$REPO_DIR/.zshrc" "$HOME/.zshrc"
 
+# Expand portable home placeholders for the current user
+for f in "$HOME/.config/qt5ct/qt5ct.conf" \
+         "$HOME/.config/qt6ct/qt6ct.conf" \
+         "$HOME/.config/MangoHud/MangoHud.conf"; do
+    if [[ -f "$f" ]]; then
+        sed -i "s|__HOME__|$HOME|g" "$f"
+    fi
+done
+
 if [[ -f "$REPO_DIR/.oh-my-zsh/custom/themes/robbyrussell-gruvbox.zsh-theme" ]]; then
     mkdir -p "$HOME/.oh-my-zsh/custom/themes"
     cp -a "$REPO_DIR/.oh-my-zsh/custom/themes/robbyrussell-gruvbox.zsh-theme" \

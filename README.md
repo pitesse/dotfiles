@@ -1,32 +1,39 @@
-# Pitesse's Gruvbox Arch + Hyprland Dotfiles
+# Gruvbox Arch + Hyprland Dotfiles
 
-Full Gruvbox Dark desktop rice for Arch Linux + Hyprland (Lua config, 0.57+).
+A cohesive Gruvbox Dark configuration for Arch Linux and Hyprland (`0.57+` Lua configuration).
 
-## Included Configs
-- **Window Manager & Bar:** Hyprland (`hyprland.lua`, window/layer rules, keybinds, Hyprlock, KeyHints `yad` CSS), Waybar, Quickshell, SwayNC, Rofi (+ sub-menus), Wlogout
-- **Terminals & Shell:** Kitty, Ghostty, WezTerm, Zsh (`.zshrc` + `robbyrussell-gruvbox` Oh My Zsh theme)
-- **Tools & HUDs:** Fastfetch, btop, Cava, MangoHud
-- **Toolkits:** GTK3, GTK4, Qt5ct, Qt6ct, xsettingsd
-- **Packages:** `pkglist.txt` (`pacman -Qqe`)
+## Included Components
 
-## Fresh Arch Install (One-Liner)
+| Category | Applications |
+| :--- | :--- |
+| **Window Manager** | Hyprland (`hyprland.lua`, window/layer rules, keybinds, Hyprlock, Hypridle, KeyHints CSS) |
+| **Bar & Shell UI** | Waybar, Quickshell, SwayNC, Rofi (+ sub-menus), Wlogout |
+| **Terminals & Shell** | Kitty, Ghostty, WezTerm, Zsh (`.zshrc` + `robbyrussell-gruvbox` Oh My Zsh theme) |
+| **System & HUDs** | Fastfetch, btop, Cava, MangoHud |
+| **Toolkits** | GTK 3/4, Qt5ct, Qt6ct, xsettingsd |
+| **Packages** | `pkglist.txt` (`pacman -Qqe`) |
+
+## Installation
+
+### Full Bootstrap (Packages + Configs)
+
+Installs `yay`, all packages in `pkglist.txt`, Oh My Zsh with plugins, and applies all configurations:
 
 ```bash
 git clone https://github.com/pitesse/dotfiles.git ~/dotfiles && cd ~/dotfiles && ./install.sh
 ```
 
-To apply **only the configs** (without installing packages via `yay`):
+### Configs Only
+
+Applies only the dotfiles without installing packages:
 
 ```bash
 git clone https://github.com/pitesse/dotfiles.git ~/dotfiles && cd ~/dotfiles && ./install.sh --configs
 ```
 
-> Existing configs in `~/.config` and `~/.zshrc` are automatically backed up to `~/.dotfiles-backup-<timestamp>` before applying.
+> Existing files in `~/.config` and `~/.zshrc` are automatically backed up to `~/.dotfiles-backup-<timestamp>` before applying.
 
-## Updating From This Machine
+## Post-Install Notes
 
-Pull your latest live configs + package list into `~/dotfiles` and push to GitHub:
-
-```bash
-cd ~/dotfiles && ./sync.sh --push "Update configs"
-```
+- **Monitors:** Adjust outputs and resolutions in `~/.config/hypr/monitors.lua` and `~/.config/waybar/configs/[TOP] Default`.
+- **CPU Temperature Sensor:** Waybar's `temperature` module in `~/.config/waybar/Modules` targets AMD `k10temp` (`/sys/devices/pci0000:00/0000:00:18.3/hwmon`). Update `hwmon-path-abs` if using Intel or a different sensor layout.

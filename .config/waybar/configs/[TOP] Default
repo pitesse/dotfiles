@@ -33,14 +33,13 @@
         "modules-center": [
             "group/app_drawer",
             "custom/separator#blank",
-            "group/notify",
+            "custom/swaync",
             "custom/separator#dot-line",
             "hyprland/workspaces#rw",
             "clock",
             "custom/separator#dot-line",
             "custom/weather",
             "custom/separator#dot-line",
-            "idle_inhibitor",   
             "custom/hint"
         ],
         "modules-right": [

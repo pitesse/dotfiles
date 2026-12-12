@@ -41,6 +41,15 @@ rm -f "$REPO_DIR/.config/hypr/.initial_startup_done" \
       "$REPO_DIR/.config/hypr/hyprland.lua.bak" \
       "$REPO_DIR/.config/btop/btop.log"
 
+# Replace hardcoded user home paths with portable placeholder
+for f in "$REPO_DIR/.config/qt5ct/qt5ct.conf" \
+         "$REPO_DIR/.config/qt6ct/qt6ct.conf" \
+         "$REPO_DIR/.config/MangoHud/MangoHud.conf"; do
+    if [[ -f "$f" ]]; then
+        sed -i "s|$HOME|__HOME__|g" "$f"
+    fi
+done
+
 echo "==> Syncing Zsh config & Gruvbox theme..."
 cp -a "$HOME/.zshrc" "$REPO_DIR/.zshrc"
 mkdir -p "$REPO_DIR/.oh-my-zsh/custom/themes"
