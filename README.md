@@ -2,6 +2,18 @@
 
 A cohesive Gruvbox Dark configuration for Arch Linux and Hyprland (`0.57+` Lua configuration).
 
+![Terminal & Fastfetch](screenshots/terminal.png)
+
+## Screenshots
+
+| Rofi Launcher | System Monitor (`btop`) |
+| :---: | :---: |
+| ![Rofi Launcher](screenshots/rofi.png) | ![btop System Monitor](screenshots/btop.png) |
+
+| Keybinds Cheat Sheet (`Super + H`) |
+| :---: |
+| ![KeyHints Cheat Sheet](screenshots/keyhints.png) |
+
 ## Included Components
 
 | Category | Applications |
