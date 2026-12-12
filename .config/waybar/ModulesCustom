@@ -107,15 +107,12 @@
 
 // Night light (Hyprsunset)
 "custom/nightlight": {
-	"return-type": "json",
-	"exec": "$HOME/.config/hypr/scripts/Hyprsunset.sh status",
-	"interval": 3,
-	"format": "{text}",
-	"min-length": 2,
-	"on-click": "$HOME/.config/hypr/scripts/Hyprsunset.sh toggle",
-	"tooltip": true,
-	"tooltip-format": "Night light toggle",
-	"escape": false
+    "format": "{text}",
+    "return-type": "json",
+    "interval": 1,
+    "exec": "$HOME/.config/hypr/scripts/Hyprsunset.sh status",
+    "on-click": "$HOME/.config/hypr/scripts/Hyprsunset.sh cycle",
+    "tooltip": true
 },
 
 "custom/lock": {

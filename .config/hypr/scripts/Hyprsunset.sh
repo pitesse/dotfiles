@@ -1,111 +1,42 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/bin/bash
 
-# Hyprsunset toggle + Waybar status helper
-# Phase 1: manual toggle only (no scheduling)
-# Icons:
-# - Off: bright sun
-# - On: sunset icon if available, otherwise a blue sun
-#
-# Customize via env vars:
-#   HYPRSUNSET_TEMP   default 4500 (K)
-#   HYPRSUNSET_ICON_MODE  sunset|blue  (default: sunset)
+# ps -C strictly looks for the executable name, ignoring our bash script
+CURRENT_TEMP=$(ps -C hyprsunset -o args= | awk '{print $NF}' | head -n 1)
 
-STATE_FILE="$HOME/.cache/.hyprsunset_state"
-TARGET_TEMP="${HYPRSUNSET_TEMP:-4500}"
-ICON_MODE="${HYPRSUNSET_ICON_MODE:-sunset}"
-
-ensure_state() {
-  [[ -f "$STATE_FILE" ]] || echo "off" > "$STATE_FILE"
-}
-
-# Render icons using pango markup to allow colorization
-icon_off() {
-  # universally available sun symbol
-  printf "☀"
-}
-
-icon_on() {
-  case "$ICON_MODE" in
-    sunset)
-      # sunset emoji (falls back to tofu if no emoji font)
-      printf "🌇"
-      ;;
-    blue)
-      # no color in text; rely on CSS .on to style if desired
-      printf "☀"
-      ;;
-    *)
-      printf "☀"
-      ;;
-  esac
-}
-
-cmd_toggle() {
-  ensure_state
-  state="$(cat "$STATE_FILE" || echo off)"
-
-  # Always stop any running hyprsunset first to avoid CTM manager conflicts
-  if pgrep -x hyprsunset >/dev/null 2>&1; then
-    pkill -x hyprsunset || true
-    # give it a moment to release the CTM manager
-    sleep 0.2
-  fi
-
-if [[ "$state" == "on" ]]; then
-    # Turning OFF: set identity and exit
-    if command -v hyprsunset >/dev/null 2>&1; then
-      nohup hyprsunset -i >/dev/null 2>&1 &
-      # if hyprsunset persists, stop it shortly after applying identity
-      sleep 0.3 && pkill -x hyprsunset || true
-    fi
-    echo off > "$STATE_FILE"
-    notify-send -u low "Hyprsunset: Disabled" || true
-  else
-    # Turning ON: start hyprsunset at target temp in background
-    if command -v hyprsunset >/dev/null 2>&1; then
-      nohup hyprsunset -t "$TARGET_TEMP" >/dev/null 2>&1 &
-    fi
-    echo on > "$STATE_FILE"
-    notify-send -u low "Hyprsunset: Enabled" "${TARGET_TEMP}K" || true
-  fi
-}
-
-cmd_status() {
-  ensure_state
-  # Prefer live process detection; fall back to state file
-  if pgrep -x hyprsunset >/dev/null 2>&1; then
-    onoff="on"
-  else
-    onoff="$(cat "$STATE_FILE" || echo off)"
-  fi
-
-  if [[ "$onoff" == "on" ]]; then
-    txt="<span size='18pt'>$(icon_on)</span>"
-    cls="on"
-    tip="Night light on @ ${TARGET_TEMP}K"
-  else
-    txt="<span size='16pt'>$(icon_off)</span>"
-    cls="off"
-    tip="Night light off"
-  fi
-  printf '{"text":"%s","class":"%s","tooltip":"%s"}\n' "$txt" "$cls" "$tip"
-}
-
-cmd_init() {
-  ensure_state
-  state="$(cat "$STATE_FILE" || echo off)"
-
-  if [[ "$state" == "on" ]]; then
-    if command -v hyprsunset >/dev/null 2>&1; then
-      nohup hyprsunset -t "$TARGET_TEMP" >/dev/null 2>&1 &
-    fi
-  fi
-}
-
-case "${1:-}" in
-  toggle) cmd_toggle ;;
-  status) cmd_status ;;
-  init) cmd_init ;;
-  *) echo "usage: $0 [toggle|status|init]" >&2; exit 2 ;;
- esac
+case "$1" in
+    cycle)
+        # Kill the old process first and wait a split second for it to clear
+        killall hyprsunset 2>/dev/null
+        sleep 0.1
+        
+        # Read the current temperature and step to the next one
+        if [ -z "$CURRENT_TEMP" ] || [ "$CURRENT_TEMP" = "hyprsunset" ]; then
+            hyprsunset -t 4500 &
+        elif [ "$CURRENT_TEMP" = "4500" ]; then
+            hyprsunset -t 4000 &
+        elif [ "$CURRENT_TEMP" = "4000" ]; then
+            hyprsunset -t 3000 &
+        elif [ "$CURRENT_TEMP" = "3000" ]; then
+            # Do nothing, leave it killed (OFF)
+            :
+        else
+            # If it got stuck on a weird custom temperature, reset to Light
+            hyprsunset -t 4500 &
+        fi
+        ;;
+        
+    status)
+        # Report the exact icon to Waybar based on reality
+        if [ -z "$CURRENT_TEMP" ] || [ "$CURRENT_TEMP" = "hyprsunset" ]; then
+            echo '{"text":" ", "tooltip":"Night Mode: OFF"}'
+        elif [ "$CURRENT_TEMP" = "4500" ]; then
+            echo '{"text":"󰖔 ", "tooltip":"Night Mode: Light (4500K)"}'
+        elif [ "$CURRENT_TEMP" = "4000" ]; then
+            echo '{"text":" ", "tooltip":"Night Mode: Medium (4000K)"}'
+        elif [ "$CURRENT_TEMP" = "3000" ]; then
+            echo '{"text":"󰽥 ", "tooltip":"Night Mode: Strong (3000K)"}'
+        else
+            echo '{"text":" ", "tooltip":"Night Mode: Custom ('"$CURRENT_TEMP"'K)"}'
+        fi
+        ;;
+esac

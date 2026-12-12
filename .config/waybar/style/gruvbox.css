@@ -9,9 +9,16 @@
 }
 
 window#waybar {
-    background: #282828; /* Gruvbox Dark Gray */
-    border-radius: 30px;
+    background: transparent;
     color: #ebdbb2; /* Gruvbox Off-White */
+}
+
+window#waybar > box {
+    background: #282828; /* Gruvbox Dark Gray */
+    border-radius: 6px;
+    border: 1px solid #3c3836;
+    padding-left: 6px;
+    padding-right: 6px;
 }
 
 window#waybar.hidden {
@@ -37,13 +44,10 @@ tooltip {
 }
 
 .modules-center {
-    border-top: 1px solid #af3a03;
-    border-bottom: 1px solid #af3a03;
-    border-radius: 4px; /* Changed from 20px */
-    padding-top: 2px;
-    padding-bottom: 2px;
-    padding-right: 4px;
-    padding-left: 4px;
+    border: 1px solid #af3a03;
+    border-radius: 5px;
+    margin: 2px 0px;
+    padding: 0px 8px;
 }
 
 #taskbar button,

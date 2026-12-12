@@ -13,9 +13,12 @@ if pidof yad > /dev/null; then
   pkill yad
 fi
 
-# Launch yad with calculated width and height
+# Launch yad with Gruvbox CSS and readable dimensions
 GDK_BACKEND=$BACKEND yad \
     --center \
+    --width=1150 \
+    --height=780 \
+    --css="$HOME/.config/hypr/scripts/yad-gruvbox.css" \
     --title="KooL Quick Cheat Sheet" \
     --no-buttons \
     --list \

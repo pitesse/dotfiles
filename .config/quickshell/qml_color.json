@@ -1,0 +1,17 @@
+{
+    "windowBackground": "#282828",
+    "primaryText": "#ebdbb2",
+    "layerBackground1": "#3c3836",
+    "layerBackground2": "#282828",
+    "layerBackground3": "#504945",
+    "surfaceText": "#ebdbb2",
+    "secondaryText": "#a89984",
+    "borderPrimary": "#af3a03",
+    "borderSecondary": "#3c3836",
+    "shadowColor": "#1d2021",
+    "accentPrimary": "#af3a03",
+    "accentSecondary": "#d79921",
+    "selectionBackground": "#d79921",
+    "accentPrimaryText": "#ebdbb2",
+    "selectionText": "#282828"
+}

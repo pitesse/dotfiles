@@ -1,0 +1,7 @@
+*.log
+*.bak
+*.swp
+.DS_Store
+.config/hypr/.initial_startup_done
+.config/hypr/hyprland.lua.bak
+.config/btop/btop.log

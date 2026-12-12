@@ -1,0 +1,58 @@
+/* Minimal Gruvbox GTK3 styling for yad (KeyHints) */
+
+window,
+dialog,
+box,
+scrolledwindow {
+    background-color: #282828;
+    color: #ebdbb2;
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 11pt;
+}
+
+treeview.view {
+    background-color: #282828;
+    color: #ebdbb2;
+    padding: 4px 8px;
+}
+
+treeview.view:selected,
+treeview.view:selected:focus {
+    background-color: #af3a03;
+    color: #ebdbb2;
+    font-weight: bold;
+}
+
+treeview.view:hover {
+    background-color: #3c3836;
+}
+
+treeview header button {
+    background-color: #3c3836;
+    background-image: none;
+    color: #d79921;
+    border: none;
+    border-bottom: 2px solid #af3a03;
+    font-weight: bold;
+    padding: 6px 10px;
+}
+
+treeview header button:hover {
+    background-color: #504945;
+    color: #fabd2f;
+}
+
+scrollbar {
+    background-color: #282828;
+    border: none;
+}
+
+scrollbar slider {
+    background-color: #504945;
+    border-radius: 4px;
+    min-width: 6px;
+}
+
+scrollbar slider:hover {
+    background-color: #af3a03;
+}

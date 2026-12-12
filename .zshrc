@@ -3,7 +3,7 @@
 
 export ZSH="$HOME/.oh-my-zsh"
 
-ZSH_THEME="robbyrussell"
+ZSH_THEME="robbyrussell-gruvbox"
 
 plugins=(
     git
@@ -63,3 +63,9 @@ alias gp='git push'
 alias ..='cd ..'
 alias ...='cd ../..'
 alias ....='cd ../../..'
+# Created by `pipx` on 2026-12-12 18:53:45
+export PATH="$PATH:/home/pitesse/.local/bin"
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/pitesse/.local/bin:$PATH"
