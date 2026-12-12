@@ -80,6 +80,15 @@ chmod +x "$HOME/.config/hypr/scripts"/*.sh \
          "$HOME/.config/hypr/UserScripts"/*.sh \
          "$HOME/.config/hypr/initial-boot.sh" 2>/dev/null || true
 
+if command -v gsettings >/dev/null 2>&1; then
+    echo "==> Applying Gruvbox GTK theme & JetBrainsMono font via gsettings..."
+    gsettings set org.gnome.desktop.interface gtk-theme 'Gruvbox-Material-Dark-HIDPI' 2>/dev/null || true
+    gsettings set org.gnome.desktop.interface icon-theme 'Gruvbox-Plus-Dark' 2>/dev/null || true
+    gsettings set org.gnome.desktop.interface font-name 'JetBrainsMono Nerd Font 10' 2>/dev/null || true
+    gsettings set org.gnome.desktop.interface monospace-font-name 'JetBrainsMono Nerd Font 10' 2>/dev/null || true
+    gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
+fi
+
 if [[ "$SHELL" != "$(command -v zsh 2>/dev/null || true)" ]] && command -v zsh >/dev/null 2>&1; then
     echo "==> Tip: Set Zsh as your default shell with: chsh -s $(command -v zsh)"
 fi
