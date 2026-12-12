@@ -13,21 +13,21 @@ mainbox {
 /* ---- Entry ---- */
 entry {
   expand: true;
-  placeholder: " 🧮 Search Keybinds";
+  placeholder: "   Search keybinds & shortcuts...";
 }
 
 /* ---- Listview ---- */
 listview {
-  columns: 2;
-  lines: 8;
+  columns: 1;
+  lines: 15;
   fixed-height: false;
   scrollbar: true;
-  spacing: 6px;
+  spacing: 4px;
   cycle: true;
 }
 
 window {
-  width: 90%;
+  width: 72%;
   height: inherit;
 }
 

@@ -13,5 +13,6 @@ hl.monitor({
     mode = "1920x1080@143.98",
     position = "4747x1363",
     scale = 1.0,
-    vrr = 0
+    vrr = 0,
+    transform = 0
 })
