@@ -109,7 +109,6 @@ thunar
 thunar-archive-plugin
 thunar-volman
 timeshift
-timeshift-autosnap
 ttf-droid
 ttf-jetbrains-mono
 ttf-jetbrains-mono-nerd
