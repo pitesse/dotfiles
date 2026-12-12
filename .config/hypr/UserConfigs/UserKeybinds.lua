@@ -112,11 +112,14 @@ hl.unbind(mainMod .. " + right")
 
 hl.unbind(mainMod .. " + down")
 
--- 1. Use Left and Right just to move between existing workspaces (so you don't accidentally create 50 of them)
+-- Display Manager UI (nwg-displays, main monitor + Waybar, pinned side monitors, rotation)
+hl.bind(mainMod .. " + " .. "ALT" .. " + " .. "M", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/DisplayManager.sh"), { description = "Display & Waybar Manager" })
 
-hl.bind(mainMod .. " + " .. "right", hl.dsp.focus({ workspace = "+1" }), { description = "Move to next workspace" })
+-- 1. Use Left and Right to cycle workspaces on the CURRENT monitor only (so pinned side monitors stay put)
 
-hl.bind(mainMod .. " + " .. "left", hl.dsp.focus({ workspace = -1 }), { description = "Move to previous workspace" })
+hl.bind(mainMod .. " + " .. "right", hl.dsp.focus({ workspace = "m+1" }), { description = "Next workspace (current monitor)" })
+
+hl.bind(mainMod .. " + " .. "left", hl.dsp.focus({ workspace = "m-1" }), { description = "Previous workspace (current monitor)" })
 
 -- Use DOWN arrow to spawn a new workspace specifically on the CURRENT monitor
 
