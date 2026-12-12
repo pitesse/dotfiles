@@ -36,6 +36,15 @@
 
 -- windowrule = match:tag multimedia*, workspace 9 silent
 
+-- Ignore maximize requests from apps so new windows always tile cleanly
+hl.window_rule({
+    name  = "suppress-maximize-events",
+    match = {
+        class = ".*",
+    },
+    suppress_event = "maximize",
+})
+
 -- TAGS - add apps under appropriate tag to use the same settings
 
 -- browser tags
