@@ -33,7 +33,8 @@ alias la='ls -a'
 alias lla='ls -la'
 alias lt='ls --tree'
 
-# Set-up FZF key bindings (CTRL R for fuzzy history finder)
+# Set-up FZF key bindings (CTRL R for fuzzy history finder) with Gruvbox colors
+export FZF_DEFAULT_OPTS="--color=bg+:#3c3836,bg:#282828,spinner:#fb4934,hl:#fabd2f,fg:#ebdbb2,header:#a89984,info:#b8bb26,pointer:#af3a03,marker:#fe8019,fg+:#fbf1c7,prompt:#d79921,hl+:#fabd2f,border:#af3a03"
 source <(fzf --zsh)
 
 HISTFILE=~/.zsh_history
