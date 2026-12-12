@@ -317,8 +317,7 @@ hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "tab", hl.dsp.focus({ workspace 
 
 hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "U", hl.dsp.window.move({ workspace = "special" }), { description = "move to special workspace" })
 
--- TODO: manual review (unknown dispatcher: togglespecialworkspace)
--- hl.bind(mainMod .. " + " .. "U", hl.dsp.togglespecialworkspace())
+hl.bind(mainMod .. " + " .. "U", hl.dsp.workspace.toggle_special(), { description = "toggle special workspace" })
 
 -- The following mappings use the key codes to better support various keyboard layouts
 
