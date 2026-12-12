@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Gruvbox Display, Orientation, Waybar & Pinned-Workspace Manager for Hyprland
+# Gruvbox Display, Orientation, Waybar & Pinned-Workspace Manager for Hyprland (0.57+ Lua)
 
-MONITORS_CONF="$HOME/.config/hypr/monitors.conf"
-WORKSPACES_CONF="$HOME/.config/hypr/workspaces.conf"
+MONITORS_LUA="$HOME/.config/hypr/monitors.lua"
+WORKSPACES_LUA="$HOME/.config/hypr/workspaces.lua"
 WAYBAR_CFG="$HOME/.config/waybar/configs/[TOP] Default"
 
 rofi_menu() {
@@ -72,7 +72,7 @@ list_rotatable_monitors() {
     python3 - "$(hyprctl monitors -j)" <<'PY'
 import sys, json
 tmap = {0: "0° Landscape", 1: "90° Portrait", 2: "180° Inverted", 3: "270° Portrait"}
-for m in json.loads(sys.argv[1]):
+for m in json.loads(sys.stdin.read() if False else sys.argv[1]):
     if not m.get("disabled"):
         t = tmap.get(m.get("transform", 0), "0°")
         print(f"{m['name']}  ({t})")
@@ -91,20 +91,22 @@ PY
     )
 
     {
-        echo "# Managed by DisplayManager.sh — Main: $main_mon"
-        echo "workspace=1,monitor:$main_mon,default:true"
+        echo "---@module 'hl'"
+        echo "-- Managed by DisplayManager.sh — Main: $main_mon"
+        echo ""
+        echo "hl.workspace_rule({ workspace = \"1\", monitor = \"$main_mon\", default = true })"
         for ws in 2 3 4 5 6 7 8; do
-            echo "workspace=$ws,monitor:$main_mon"
+            echo "hl.workspace_rule({ workspace = \"$ws\", monitor = \"$main_mon\" })"
         done
 
         local side_ws=9
         for m in "${enabled_mons[@]}"; do
             if [[ "$m" != "$main_mon" ]]; then
-                echo "workspace=$side_ws,monitor:$m,default:true,persistent:true"
+                echo "hl.workspace_rule({ workspace = \"$side_ws\", monitor = \"$m\", default = true, persistent = true })"
                 side_ws=$((side_ws + 1))
             fi
         done
-    } > "$WORKSPACES_CONF"
+    } > "$WORKSPACES_LUA"
 
     set_waybar_output "$main_mon"
     hyprctl reload >/dev/null 2>&1 || true
@@ -127,22 +129,31 @@ toggle_monitor_menu() {
     local is_off=false
     [[ "$choice" == "[OFF]"* ]] && is_off=true
 
-    python3 - "$MONITORS_CONF" "$mon" "$is_off" <<'PY'
+    python3 - "$MONITORS_LUA" "$mon" "$is_off" <<'PY'
 import os, re, sys
 path, mon, is_off = sys.argv[1], sys.argv[2], sys.argv[3] == "true"
-lines = open(path).read().splitlines() if os.path.exists(path) else []
-new_line = f"monitor={mon},preferred,auto,1" if is_off else f"monitor={mon},disable"
-found = False
-out = []
-for line in lines:
-    if re.match(rf"^\s*monitor\s*=\s*{re.escape(mon)}\s*,", line):
-        out.append(new_line)
-        found = True
+text = open(path).read() if os.path.exists(path) else ""
+
+pattern = re.compile(r'hl\.monitor\(\s*\{[^}]*output\s*=\s*"' + re.escape(mon) + r'"[^}]*\}\s*\)', re.S)
+m = pattern.search(text)
+
+if is_off:
+    if m:
+        block = m.group(0)
+        block = re.sub(r',?\s*disabled\s*=\s*true\s*,?', '', block)
+        if 'mode' not in block:
+            block = f'hl.monitor({{\n    output = "{mon}",\n    mode = "preferred",\n    position = "auto",\n    scale = 1.0,\n}})'
+        text = text[:m.start()] + block + text[m.end():]
     else:
-        out.append(line)
-if not found:
-    out.append(new_line)
-open(path, "w").write("\n".join(out) + "\n")
+        text += f'\nhl.monitor({{\n    output = "{mon}",\n    mode = "preferred",\n    position = "auto",\n    scale = 1.0,\n}})\n'
+else:
+    disabled_block = f'hl.monitor({{\n    output = "{mon}",\n    disabled = true,\n}})'
+    if m:
+        text = text[:m.start()] + disabled_block + text[m.end():]
+    else:
+        text += "\n" + disabled_block + "\n"
+
+open(path, "w").write(text)
 PY
 
     hyprctl reload >/dev/null 2>&1 || true
@@ -166,24 +177,25 @@ rotate_monitor_menu() {
     local transform
     transform=$(awk '{print $1}' <<< "$rot")
 
-    python3 - "$MONITORS_CONF" "$mon" "$transform" <<'PY'
+    python3 - "$MONITORS_LUA" "$mon" "$transform" <<'PY'
 import os, re, sys
 path, mon, tr = sys.argv[1], sys.argv[2], sys.argv[3]
-lines = open(path).read().splitlines() if os.path.exists(path) else []
-found = False
-out = []
-for line in lines:
-    if re.match(rf"^\s*monitor\s*=\s*{re.escape(mon)}\s*,", line) and "disable" not in line:
-        line = re.sub(r",\s*transform\s*,\s*\d+", "", line)
-        if tr != "0":
-            line = f"{line},transform,{tr}"
-        out.append(line)
-        found = True
+text = open(path).read() if os.path.exists(path) else ""
+
+pattern = re.compile(r'hl\.monitor\(\s*\{[^}]*output\s*=\s*"' + re.escape(mon) + r'"[^}]*\}\s*\)', re.S)
+m = pattern.search(text)
+
+if m:
+    block = m.group(0)
+    if re.search(r'transform\s*=\s*\d+', block):
+        block = re.sub(r'transform\s*=\s*\d+', f'transform = {tr}', block)
     else:
-        out.append(line)
-if not found:
-    out.append(f"monitor={mon},preferred,auto,1" + (f",transform,{tr}" if tr != "0" else ""))
-open(path, "w").write("\n".join(out) + "\n")
+        block = re.sub(r'(\s*\}\s*\))$', rf',\n    transform = {tr}\1', block)
+    text = text[:m.start()] + block + text[m.end():]
+else:
+    text += f'\nhl.monitor({{\n    output = "{mon}",\n    mode = "preferred",\n    position = "auto",\n    scale = 1.0,\n    transform = {tr},\n}})\n'
+
+open(path, "w").write(text)
 PY
 
     hyprctl reload >/dev/null 2>&1 || true
